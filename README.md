@@ -12,6 +12,8 @@ gone. This little tool does the maths for you:
 - 🏘️ Property list with monthly rent, purchase price and yield per year
 - 💾 Everything is stored locally in your browser (localStorage) — no account,
   no login, no server, and JSON export/import for backups
+- 🌍 Available in 6 languages: English (default), Deutsch, Español, Français,
+  Italiano and 中文 — switch at the top of the page, your choice is remembered
 
 **▶️ Use it right in your browser:** <!-- add your GitHub Pages link here after publishing -->
 

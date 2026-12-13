@@ -10,6 +10,10 @@
   *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
   main{max-width:860px;margin:0 auto;padding:24px 16px 64px}
   h1{font-size:1.6rem;margin:0 0 4px} .sub{color:var(--muted);margin:0 0 20px}
+  .topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .langwrap{display:flex;align-items:center;gap:8px}
+  .langwrap label{margin:0}
+  .langwrap select{width:auto;padding:7px 10px;border-radius:999px;cursor:pointer}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
   .big{font-size:2rem;font-weight:700} .muted{color:var(--muted)} .ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)}
   .bar{height:14px;background:#0b1220;border-radius:999px;overflow:hidden;margin:12px 0}
@@ -26,51 +30,68 @@
   .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
   .stat .v{font-size:1.35rem;font-weight:700} .stat .k{color:var(--muted);font-size:.85rem}
   footer{color:var(--muted);font-size:.85rem;margin-top:24px;line-height:1.5}
+  footer a{color:var(--accent)}
 </style>
 </head>
 <body>
 <main>
-  <h1>🏠 Upland Rent Tracker</h1>
-  <p class="sub">Uncollected earnings stop at your cap — this tells you exactly when to log in and collect. No account, no login, no automation: you enter your numbers by hand and everything stays in your browser.</p>
+  <div class="topbar">
+    <h1>🏠 Upland Rent Tracker</h1>
+    <div class="langwrap">
+      <label for="langSel" data-i18n="language">Language</label>
+      <select id="langSel" aria-label="Language">
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="it">Italiano</option>
+        <option value="zh">中文</option>
+      </select>
+    </div>
+  </div>
+  <p class="sub" data-i18n="sub">Uncollected earnings stop at your cap — this tells you exactly when to log in and collect. No account, no login, no automation: you enter your numbers by hand and everything stays in your browser.</p>
 
-  <section class="card" aria-label="Accrued earnings">
-    <div class="muted">Accrued since last collection</div>
-    <div class="big"><span id="accrued">0</span> <span class="muted" style="font-size:1rem">/ <span id="capLabel">40</span> UPX cap</span></div>
+  <section class="card" id="accruedCard" aria-label="Accrued earnings">
+    <div class="muted" data-i18n="accruedLabel">Accrued since last collection</div>
+    <div class="big"><span id="accrued">0</span> <span class="muted" style="font-size:1rem">/ <span id="capLabel">40</span> <span data-i18n="capSuffix">UPX cap</span></span></div>
     <div class="bar"><div id="barFill" style="width:0%"></div></div>
-    <p id="status" class="muted">Add your properties below to start the timer.</p>
+    <p id="status" class="muted"></p>
     <div class="row">
-      <button id="collectBtn">✅ I collected — add to balance</button>
+      <button id="collectBtn"></button>
       <span class="muted" id="lastCollected"></span>
     </div>
   </section>
 
   <section class="stats">
-    <div class="stat"><div class="v" id="monthly">0 UPX</div><div class="k">Rent per month (all properties)</div></div>
-    <div class="stat"><div class="v" id="daily">0 UPX</div><div class="k">Rent per day (monthly × 12 ÷ 365)</div></div>
-    <div class="stat"><div class="v" id="balanceView">—</div><div class="k">UPX balance</div></div>
-    <div class="stat"><div class="v" id="netWorth">—</div><div class="k">Properties (purchase price) + balance</div></div>
+    <div class="stat"><div class="v" id="monthly">0 UPX</div><div class="k" data-i18n="statMonthly">Rent per month (all properties)</div></div>
+    <div class="stat"><div class="v" id="daily">0 UPX</div><div class="k" data-i18n="statDaily">Rent per day (monthly × 12 ÷ 365)</div></div>
+    <div class="stat"><div class="v" id="balanceView">—</div><div class="k" data-i18n="statBalance">UPX balance</div></div>
+    <div class="stat"><div class="v" id="netWorth">—</div><div class="k" data-i18n="statNetWorth">Properties (purchase price) + balance</div></div>
   </section>
 
   <section class="card">
-    <h2 style="margin-top:0">Your properties</h2>
-    <table><thead><tr><th>City</th><th>Size (UP²)</th><th>Rent / month</th><th>Purchase price</th><th>Yield p.a.</th><th></th></tr></thead>
+    <h2 style="margin-top:0" data-i18n="yourProperties">Your properties</h2>
+    <table><thead><tr>
+      <th data-i18n="thCity">City</th><th data-i18n="thSize">Size (UP²)</th>
+      <th data-i18n="thRent">Rent / month</th><th data-i18n="thPrice">Purchase price</th>
+      <th data-i18n="thYield">Yield p.a.</th><th></th></tr></thead>
     <tbody id="propBody"></tbody></table>
-    <p class="muted" id="emptyHint">No properties yet. Add your first one below — city, monthly rent and purchase price are enough.</p>
+    <p class="muted" id="emptyHint" data-i18n="emptyHint">No properties yet. Add your first one below — city, monthly rent and purchase price are enough.</p>
     <h3 id="formTitle">Add property</h3>
     <form id="propForm" class="grid">
-      <div><label for="fCity">City</label><input id="fCity" required placeholder="e.g. Bronx"></div>
-      <div><label for="fSize">Size (UP², optional)</label><input id="fSize" type="number" min="0" step="any"></div>
-      <div><label for="fRent">Rent (UPX / month)</label><input id="fRent" type="number" min="0" step="any" required></div>
-      <div><label for="fPrice">Purchase price (UPX, optional)</label><input id="fPrice" type="number" min="0" step="any"></div>
+      <div><label for="fCity" data-i18n="thCity">City</label><input id="fCity" required data-i18n-ph="phCity" placeholder="e.g. Bronx"></div>
+      <div><label for="fSize" data-i18n="fSize">Size (UP², optional)</label><input id="fSize" type="number" min="0" step="any"></div>
+      <div><label for="fRent" data-i18n="fRent">Rent (UPX / month)</label><input id="fRent" type="number" min="0" step="any" required></div>
+      <div><label for="fPrice" data-i18n="fPrice">Purchase price (UPX, optional)</label><input id="fPrice" type="number" min="0" step="any"></div>
       <div style="align-self:end" class="row"><button type="submit" id="saveBtn">Add</button>
-      <button type="button" class="ghost" id="cancelEdit" hidden>Cancel</button></div>
+      <button type="button" class="ghost" id="cancelEdit" hidden data-i18n="cancel">Cancel</button></div>
     </form>
   </section>
 
   <section class="card">
-    <h2 style="margin-top:0">Settings</h2>
+    <h2 style="margin-top:0" data-i18n="settings">Settings</h2>
     <div class="grid">
-      <div><label for="level">Upland status (sets the cap)</label>
+      <div><label for="level" data-i18n="levelLabel">Upland status (sets the cap)</label>
         <select id="level">
           <option value="12">Visitor — 12 UPX</option>
           <option value="40" selected>Uplander — 40 UPX</option>
@@ -79,34 +100,313 @@
           <option value="280000">Executive — 280,000 UPX</option>
           <option value="8000000">Chief Executive — 8,000,000 UPX</option>
         </select></div>
-      <div><label for="customCap">Custom cap (optional, overrides status)</label><input id="customCap" type="number" min="0" step="any" placeholder="leave empty"></div>
-      <div><label for="balance">UPX balance</label><input id="balance" type="number" step="any" placeholder="e.g. 1250.50"></div>
-      <div><label for="lastAt">Last collected at</label><input id="lastAt" type="datetime-local"></div>
+      <div><label for="customCap" data-i18n="customCapLabel">Custom cap (optional, overrides status)</label><input id="customCap" type="number" min="0" step="any" data-i18n-ph="phCustomCap" placeholder="leave empty"></div>
+      <div><label for="balance" data-i18n="balanceLabel">UPX balance</label><input id="balance" type="number" step="any" data-i18n-ph="phBalance" placeholder="e.g. 1250.50"></div>
+      <div><label for="lastAt" data-i18n="lastAtLabel">Last collected at</label><input id="lastAt" type="datetime-local"></div>
     </div>
-    <p class="muted">Collecting adds the accrued amount (capped) to your balance automatically. Only adjust the balance by hand when you buy or sell a property.</p>
+    <p class="muted" data-i18n="settingsHint">Collecting adds the accrued amount (capped) to your balance automatically. Only adjust the balance by hand when you buy or sell a property.</p>
     <div class="row">
-      <button class="ghost small" id="exportBtn">⬇ Export backup (JSON)</button>
-      <label class="ghost small" style="border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--text)">⬆ Import backup
+      <button class="ghost small" id="exportBtn" data-i18n="exportBtn">⬇ Export backup (JSON)</button>
+      <label class="ghost small" style="border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--text)"><span data-i18n="importBtn">⬆ Import backup</span>
         <input id="importFile" type="file" accept="application/json" hidden></label>
-      <button class="ghost small" id="exampleBtn">Load example data</button>
+      <button class="ghost small" id="exampleBtn" data-i18n="exampleBtn">Load example data</button>
     </div>
-    <p class="muted">⚠️ Your data lives only in this browser. Clearing browser data deletes it — export a backup now and then and keep the file somewhere safe.</p>
+    <p class="muted" data-i18n="dataWarning">⚠️ Your data lives only in this browser. Clearing browser data deletes it — export a backup now and then and keep the file somewhere safe.</p>
   </section>
 
   <footer>
-    <p><strong>How it works:</strong> daily rent = monthly rent × 12 ÷ 365. Accrued earnings grow from your last collection until they hit your status cap — after that, rent is lost until you collect in Upland. This page just does the maths and reminds you; collecting itself is one click in the game, done by you.</p>
-    <p>Unofficial fan tool. Not affiliated with Upland. No login, no bots, no automation — your data never leaves this browser (localStorage). Caps per Upland's 2023 announcement; use the custom cap field if they ever change.</p>
-    <p id="donate">☕ If this saved you some UPX, consider a small donation via <a href="https://www.paypal.me/MLehnen611" target="_blank" rel="noopener">PayPal</a> — thank you!</p>
+    <p id="howItWorks"></p>
+    <p data-i18n="unofficial">Unofficial fan tool. Not affiliated with Upland. No login, no bots, no automation — your data never leaves this browser (localStorage). Caps per Upland's 2023 announcement; use the custom cap field if they ever change.</p>
+    <p id="donate"></p>
   </footer>
 </main>
 <script>
 "use strict";
 const KEY = "upland-rent-tracker-v1";
+const LANG_KEY = "upland-rent-tracker-lang";
+const LOCALES = { en:"en-US", de:"de-DE", es:"es-ES", fr:"fr-FR", it:"it-IT", zh:"zh-CN" };
+
+const I18N = {
+en: {
+  title:"Upland Rent Tracker — never lose UPX to the earnings cap",
+  metaDesc:"Free, no-login tracker for Upland property rent: see accrued earnings, when your cap is full, and collect in time. All data stays in your browser.",
+  language:"Language",
+  sub:"Uncollected earnings stop at your cap — this tells you exactly when to log in and collect. No account, no login, no automation: you enter your numbers by hand and everything stays in your browser.",
+  accruedAria:"Accrued earnings",
+  accruedLabel:"Accrued since last collection",
+  capSuffix:"UPX cap",
+  statusAddProperties:"Add your properties below to start the timer.",
+  statusSetLast:"Set “Last collected at” in Settings (or collect once) to start the timer.",
+  statusCapReached:"⛔ <strong>Cap reached — rent is being lost.</strong> Log in to Upland and collect now.",
+  statusCapFullIn:"Cap full in <strong>{d}d {h}h {m}m</strong> — collect by <strong>{when}</strong>.",
+  collectBtn:"✅ I collected (+{amount} UPX to balance)",
+  lastCollected:"Last collected: {when}",
+  statMonthly:"Rent per month (all properties)",
+  statDaily:"Rent per day (monthly × 12 ÷ 365)",
+  statBalance:"UPX balance",
+  statNetWorth:"Properties (purchase price) + balance",
+  yourProperties:"Your properties",
+  thCity:"City", thSize:"Size (UP²)", thRent:"Rent / month", thPrice:"Purchase price", thYield:"Yield p.a.",
+  emptyHint:"No properties yet. Add your first one below — city, monthly rent and purchase price are enough.",
+  addProperty:"Add property", editProperty:"Edit property",
+  phCity:"e.g. Bronx",
+  fSize:"Size (UP², optional)", fRent:"Rent (UPX / month)", fPrice:"Purchase price (UPX, optional)",
+  add:"Add", save:"Save", cancel:"Cancel", edit:"Edit", del:"Delete",
+  confirmDelete:"Delete {city}?",
+  settings:"Settings",
+  levelLabel:"Upland status (sets the cap)",
+  customCapLabel:"Custom cap (optional, overrides status)", phCustomCap:"leave empty",
+  balanceLabel:"UPX balance", phBalance:"e.g. 1250.50",
+  lastAtLabel:"Last collected at",
+  settingsHint:"Collecting adds the accrued amount (capped) to your balance automatically. Only adjust the balance by hand when you buy or sell a property.",
+  exportBtn:"⬇ Export backup (JSON)", importBtn:"⬆ Import backup", exampleBtn:"Load example data",
+  dataWarning:"⚠️ Your data lives only in this browser. Clearing browser data deletes it — export a backup now and then and keep the file somewhere safe.",
+  howItWorks:"<strong>How it works:</strong> daily rent = monthly rent × 12 ÷ 365. Accrued earnings grow from your last collection until they hit your status cap — after that, rent is lost until you collect in Upland. This page just does the maths and reminds you; collecting itself is one click in the game, done by you.",
+  unofficial:"Unofficial fan tool. Not affiliated with Upland. No login, no bots, no automation — your data never leaves this browser (localStorage). Caps per Upland's 2023 announcement; use the custom cap field if they ever change.",
+  donate:"☕ If this saved you some UPX, consider a small donation via {link} — thank you!",
+  alertCollectedNoBalance:"Timer restarted. Tip: enter your UPX balance in Settings and collecting will add the rent automatically.",
+  alertCollected:"Collected {amount} UPX. New balance: {balance} UPX. Timer restarted.",
+  alertImported:"Backup imported.",
+  alertImportFailed:"That file could not be imported.",
+  confirmExample:"Replace current data with example data?",
+  exampleCityA:"Example City A", exampleCityB:"Example City B"
+},
+de: {
+  title:"Upland Rent Tracker — nie wieder UPX ans Earnings-Cap verlieren",
+  metaDesc:"Kostenloser Tracker ohne Login für Upland-Grundstücksmiete: aufgelaufene Einnahmen sehen, wann das Cap voll ist, rechtzeitig abholen. Alle Daten bleiben in deinem Browser.",
+  language:"Sprache",
+  sub:"Nicht abgeholte Einnahmen stoppen an deinem Cap — dieses Tool sagt dir genau, wann du dich einloggen und abholen musst. Kein Konto, kein Login, keine Automatisierung: Du trägst deine Zahlen von Hand ein und alles bleibt in deinem Browser.",
+  accruedAria:"Aufgelaufene Einnahmen",
+  accruedLabel:"Aufgelaufen seit der letzten Abholung",
+  capSuffix:"UPX Cap",
+  statusAddProperties:"Trage unten deine Grundstücke ein, um den Timer zu starten.",
+  statusSetLast:"Stelle in den Einstellungen „Zuletzt abgeholt am“ ein (oder hole einmal ab), um den Timer zu starten.",
+  statusCapReached:"⛔ <strong>Cap erreicht — Miete geht verloren.</strong> Logge dich bei Upland ein und hole jetzt ab.",
+  statusCapFullIn:"Cap voll in <strong>{d} T. {h} Std. {m} Min.</strong> — abholen bis <strong>{when}</strong>.",
+  collectBtn:"✅ Ich habe abgeholt (+{amount} UPX aufs Guthaben)",
+  lastCollected:"Zuletzt abgeholt: {when}",
+  statMonthly:"Miete pro Monat (alle Grundstücke)",
+  statDaily:"Miete pro Tag (Monat × 12 ÷ 365)",
+  statBalance:"UPX-Guthaben",
+  statNetWorth:"Grundstücke (Kaufpreis) + Guthaben",
+  yourProperties:"Deine Grundstücke",
+  thCity:"Stadt", thSize:"Größe (UP²)", thRent:"Miete / Monat", thPrice:"Kaufpreis", thYield:"Rendite p. a.",
+  emptyHint:"Noch keine Grundstücke. Trage unten dein erstes ein — Stadt, Monatsmiete und Kaufpreis reichen.",
+  addProperty:"Grundstück hinzufügen", editProperty:"Grundstück bearbeiten",
+  phCity:"z. B. Bronx",
+  fSize:"Größe (UP², optional)", fRent:"Miete (UPX / Monat)", fPrice:"Kaufpreis (UPX, optional)",
+  add:"Hinzufügen", save:"Speichern", cancel:"Abbrechen", edit:"Bearbeiten", del:"Löschen",
+  confirmDelete:"{city} löschen?",
+  settings:"Einstellungen",
+  levelLabel:"Upland-Status (setzt das Cap)",
+  customCapLabel:"Eigenes Cap (optional, überschreibt den Status)", phCustomCap:"leer lassen",
+  balanceLabel:"UPX-Guthaben", phBalance:"z. B. 1250,50",
+  lastAtLabel:"Zuletzt abgeholt am",
+  settingsHint:"Abholen addiert den aufgelaufenen Betrag (gedeckelt) automatisch zu deinem Guthaben. Passe das Guthaben nur von Hand an, wenn du ein Grundstück kaufst oder verkaufst.",
+  exportBtn:"⬇ Sicherung exportieren (JSON)", importBtn:"⬆ Sicherung importieren", exampleBtn:"Beispieldaten laden",
+  dataWarning:"⚠️ Deine Daten leben nur in diesem Browser. Browserdaten löschen entfernt sie — exportiere ab und zu eine Sicherung und bewahre die Datei sicher auf.",
+  howItWorks:"<strong>So funktioniert es:</strong> Tagesmiete = Monatsmiete × 12 ÷ 365. Aufgelaufene Einnahmen wachsen ab deiner letzten Abholung, bis sie dein Status-Cap erreichen — danach geht Miete verloren, bis du in Upland abholst. Diese Seite rechnet nur und erinnert dich; das Abholen selbst ist ein Klick im Spiel, von dir gemacht.",
+  unofficial:"Inoffizielles Fan-Tool. Nicht mit Upland verbunden. Kein Login, keine Bots, keine Automatisierung — deine Daten verlassen diesen Browser nie (localStorage). Caps laut Upland-Ankündigung von 2023; nutze das Feld für ein eigenes Cap, falls sie sich je ändern.",
+  donate:"☕ Wenn dir das ein paar UPX gerettet hat, freue ich mich über eine kleine Spende via {link} — danke!",
+  alertCollectedNoBalance:"Timer neu gestartet. Tipp: Trage dein UPX-Guthaben in den Einstellungen ein, dann addiert das Abholen die Miete automatisch.",
+  alertCollected:"{amount} UPX abgeholt. Neues Guthaben: {balance} UPX. Timer neu gestartet.",
+  alertImported:"Sicherung importiert.",
+  alertImportFailed:"Diese Datei konnte nicht importiert werden.",
+  confirmExample:"Aktuelle Daten durch Beispieldaten ersetzen?",
+  exampleCityA:"Beispielstadt A", exampleCityB:"Beispielstadt B"
+},
+es: {
+  title:"Upland Rent Tracker — no pierdas UPX por el límite de ganancias",
+  metaDesc:"Rastreador gratuito y sin inicio de sesión para el alquiler de propiedades en Upland: mira las ganancias acumuladas, cuándo se llena tu límite y cobra a tiempo. Todos los datos quedan en tu navegador.",
+  language:"Idioma",
+  sub:"Las ganancias sin cobrar se detienen en tu límite: esta herramienta te dice exactamente cuándo iniciar sesión y cobrar. Sin cuenta, sin inicio de sesión, sin automatización: introduces tus números a mano y todo queda en tu navegador.",
+  accruedAria:"Ganancias acumuladas",
+  accruedLabel:"Acumulado desde el último cobro",
+  capSuffix:"UPX de límite",
+  statusAddProperties:"Añade tus propiedades abajo para iniciar el temporizador.",
+  statusSetLast:"Ajusta «Último cobro el» en Ajustes (o cobra una vez) para iniciar el temporizador.",
+  statusCapReached:"⛔ <strong>Límite alcanzado: se está perdiendo alquiler.</strong> Inicia sesión en Upland y cobra ahora.",
+  statusCapFullIn:"Límite lleno en <strong>{d} d {h} h {m} min</strong>: cobra antes del <strong>{when}</strong>.",
+  collectBtn:"✅ Ya cobré (+{amount} UPX al saldo)",
+  lastCollected:"Último cobro: {when}",
+  statMonthly:"Alquiler por mes (todas las propiedades)",
+  statDaily:"Alquiler por día (mensual × 12 ÷ 365)",
+  statBalance:"Saldo de UPX",
+  statNetWorth:"Propiedades (precio de compra) + saldo",
+  yourProperties:"Tus propiedades",
+  thCity:"Ciudad", thSize:"Tamaño (UP²)", thRent:"Alquiler / mes", thPrice:"Precio de compra", thYield:"Rendimiento anual",
+  emptyHint:"Aún no hay propiedades. Añade la primera abajo: ciudad, alquiler mensual y precio de compra bastan.",
+  addProperty:"Añadir propiedad", editProperty:"Editar propiedad",
+  phCity:"p. ej. Bronx",
+  fSize:"Tamaño (UP², opcional)", fRent:"Alquiler (UPX / mes)", fPrice:"Precio de compra (UPX, opcional)",
+  add:"Añadir", save:"Guardar", cancel:"Cancelar", edit:"Editar", del:"Eliminar",
+  confirmDelete:"¿Eliminar {city}?",
+  settings:"Ajustes",
+  levelLabel:"Estado en Upland (define el límite)",
+  customCapLabel:"Límite personalizado (opcional, sustituye al estado)", phCustomCap:"déjalo vacío",
+  balanceLabel:"Saldo de UPX", phBalance:"p. ej. 1250,50",
+  lastAtLabel:"Último cobro el",
+  settingsHint:"Al cobrar, la cantidad acumulada (con límite) se suma automáticamente a tu saldo. Ajusta el saldo a mano solo cuando compres o vendas una propiedad.",
+  exportBtn:"⬇ Exportar copia (JSON)", importBtn:"⬆ Importar copia", exampleBtn:"Cargar datos de ejemplo",
+  dataWarning:"⚠️ Tus datos viven solo en este navegador. Borrar los datos del navegador los elimina: exporta una copia de vez en cuando y guarda el archivo en un lugar seguro.",
+  howItWorks:"<strong>Cómo funciona:</strong> alquiler diario = alquiler mensual × 12 ÷ 365. Las ganancias acumuladas crecen desde tu último cobro hasta alcanzar el límite de tu estado; después, el alquiler se pierde hasta que cobres en Upland. Esta página solo hace los cálculos y te recuerda; cobrar es un clic en el juego, hecho por ti.",
+  unofficial:"Herramienta de fans no oficial. Sin afiliación con Upland. Sin inicio de sesión, sin bots, sin automatización: tus datos nunca salen de este navegador (localStorage). Límites según el anuncio de Upland de 2023; usa el campo de límite personalizado si cambian algún día.",
+  donate:"☕ Si esto te ahorró algunos UPX, considera una pequeña donación vía {link}. ¡Gracias!",
+  alertCollectedNoBalance:"Temporizador reiniciado. Consejo: introduce tu saldo de UPX en Ajustes y al cobrar el alquiler se sumará automáticamente.",
+  alertCollected:"Cobraste {amount} UPX. Nuevo saldo: {balance} UPX. Temporizador reiniciado.",
+  alertImported:"Copia importada.",
+  alertImportFailed:"No se pudo importar ese archivo.",
+  confirmExample:"¿Sustituir los datos actuales por los de ejemplo?",
+  exampleCityA:"Ciudad de ejemplo A", exampleCityB:"Ciudad de ejemplo B"
+},
+fr: {
+  title:"Upland Rent Tracker — ne perdez plus d'UPX à cause du plafond de gains",
+  metaDesc:"Suivi gratuit et sans connexion des loyers de propriétés Upland : voyez les gains accumulés, quand votre plafond est plein, et collectez à temps. Toutes les données restent dans votre navigateur.",
+  language:"Langue",
+  sub:"Les gains non collectés s'arrêtent à votre plafond — cet outil vous dit exactement quand vous connecter et collecter. Pas de compte, pas de connexion, pas d'automatisation : vous saisissez vos chiffres à la main et tout reste dans votre navigateur.",
+  accruedAria:"Gains accumulés",
+  accruedLabel:"Accumulé depuis la dernière collecte",
+  capSuffix:"UPX de plafond",
+  statusAddProperties:"Ajoutez vos propriétés ci-dessous pour démarrer le minuteur.",
+  statusSetLast:"Réglez « Dernière collecte le » dans les Paramètres (ou collectez une fois) pour démarrer le minuteur.",
+  statusCapReached:"⛔ <strong>Plafond atteint — le loyer est en train d'être perdu.</strong> Connectez-vous à Upland et collectez maintenant.",
+  statusCapFullIn:"Plafond plein dans <strong>{d} j {h} h {m} min</strong> — collectez avant le <strong>{when}</strong>.",
+  collectBtn:"✅ J'ai collecté (+{amount} UPX au solde)",
+  lastCollected:"Dernière collecte : {when}",
+  statMonthly:"Loyer par mois (toutes les propriétés)",
+  statDaily:"Loyer par jour (mensuel × 12 ÷ 365)",
+  statBalance:"Solde UPX",
+  statNetWorth:"Propriétés (prix d'achat) + solde",
+  yourProperties:"Vos propriétés",
+  thCity:"Ville", thSize:"Taille (UP²)", thRent:"Loyer / mois", thPrice:"Prix d'achat", thYield:"Rendement annuel",
+  emptyHint:"Aucune propriété pour l'instant. Ajoutez la première ci-dessous — ville, loyer mensuel et prix d'achat suffisent.",
+  addProperty:"Ajouter une propriété", editProperty:"Modifier la propriété",
+  phCity:"p. ex. Bronx",
+  fSize:"Taille (UP², facultatif)", fRent:"Loyer (UPX / mois)", fPrice:"Prix d'achat (UPX, facultatif)",
+  add:"Ajouter", save:"Enregistrer", cancel:"Annuler", edit:"Modifier", del:"Supprimer",
+  confirmDelete:"Supprimer {city} ?",
+  settings:"Paramètres",
+  levelLabel:"Statut Upland (définit le plafond)",
+  customCapLabel:"Plafond personnalisé (facultatif, remplace le statut)", phCustomCap:"laisser vide",
+  balanceLabel:"Solde UPX", phBalance:"p. ex. 1250,50",
+  lastAtLabel:"Dernière collecte le",
+  settingsHint:"La collecte ajoute automatiquement le montant accumulé (plafonné) à votre solde. Ne modifiez le solde à la main que lorsque vous achetez ou vendez une propriété.",
+  exportBtn:"⬇ Exporter la sauvegarde (JSON)", importBtn:"⬆ Importer la sauvegarde", exampleBtn:"Charger des données d'exemple",
+  dataWarning:"⚠️ Vos données vivent uniquement dans ce navigateur. Effacer les données du navigateur les supprime — exportez une sauvegarde de temps en temps et gardez le fichier en lieu sûr.",
+  howItWorks:"<strong>Comment ça marche :</strong> loyer quotidien = loyer mensuel × 12 ÷ 365. Les gains accumulés augmentent depuis votre dernière collecte jusqu'à atteindre le plafond de votre statut — ensuite, le loyer est perdu jusqu'à ce que vous collectiez dans Upland. Cette page fait seulement les calculs et vous rappelle ; la collecte elle-même est un clic dans le jeu, fait par vous.",
+  unofficial:"Outil de fan non officiel. Sans affiliation avec Upland. Pas de connexion, pas de bots, pas d'automatisation — vos données ne quittent jamais ce navigateur (localStorage). Plafonds selon l'annonce Upland de 2023 ; utilisez le champ de plafond personnalisé s'ils changent un jour.",
+  donate:"☕ Si cela vous a fait économiser quelques UPX, pensez à un petit don via {link} — merci !",
+  alertCollectedNoBalance:"Minuteur redémarré. Astuce : saisissez votre solde UPX dans les Paramètres et la collecte ajoutera le loyer automatiquement.",
+  alertCollected:"{amount} UPX collectés. Nouveau solde : {balance} UPX. Minuteur redémarré.",
+  alertImported:"Sauvegarde importée.",
+  alertImportFailed:"Ce fichier n'a pas pu être importé.",
+  confirmExample:"Remplacer les données actuelles par les données d'exemple ?",
+  exampleCityA:"Ville d'exemple A", exampleCityB:"Ville d'exemple B"
+},
+it: {
+  title:"Upland Rent Tracker — non perdere più UPX per il tetto dei guadagni",
+  metaDesc:"Tracker gratuito e senza login per l'affitto delle proprietà Upland: guarda i guadagni accumulati, quando il tetto è pieno e riscuoti in tempo. Tutti i dati restano nel tuo browser.",
+  language:"Lingua",
+  sub:"I guadagni non riscossi si fermano al tuo tetto: questo strumento ti dice esattamente quando accedere e riscuotere. Nessun account, nessun login, nessuna automazione: inserisci i tuoi numeri a mano e tutto resta nel tuo browser.",
+  accruedAria:"Guadagni accumulati",
+  accruedLabel:"Accumulato dall'ultima riscossione",
+  capSuffix:"UPX di tetto",
+  statusAddProperties:"Aggiungi le tue proprietà qui sotto per avviare il timer.",
+  statusSetLast:"Imposta «Ultima riscossione il» nelle Impostazioni (o riscuoti una volta) per avviare il timer.",
+  statusCapReached:"⛔ <strong>Tetto raggiunto: l'affitto si sta perdendo.</strong> Accedi a Upland e riscuoti ora.",
+  statusCapFullIn:"Tetto pieno tra <strong>{d} g {h} h {m} min</strong>: riscuoti entro <strong>{when}</strong>.",
+  collectBtn:"✅ Ho riscosso (+{amount} UPX al saldo)",
+  lastCollected:"Ultima riscossione: {when}",
+  statMonthly:"Affitto al mese (tutte le proprietà)",
+  statDaily:"Affitto al giorno (mensile × 12 ÷ 365)",
+  statBalance:"Saldo UPX",
+  statNetWorth:"Proprietà (prezzo di acquisto) + saldo",
+  yourProperties:"Le tue proprietà",
+  thCity:"Città", thSize:"Dimensione (UP²)", thRent:"Affitto / mese", thPrice:"Prezzo di acquisto", thYield:"Rendimento annuo",
+  emptyHint:"Ancora nessuna proprietà. Aggiungi la prima qui sotto: città, affitto mensile e prezzo di acquisto bastano.",
+  addProperty:"Aggiungi proprietà", editProperty:"Modifica proprietà",
+  phCity:"es. Bronx",
+  fSize:"Dimensione (UP², facoltativo)", fRent:"Affitto (UPX / mese)", fPrice:"Prezzo di acquisto (UPX, facoltativo)",
+  add:"Aggiungi", save:"Salva", cancel:"Annulla", edit:"Modifica", del:"Elimina",
+  confirmDelete:"Eliminare {city}?",
+  settings:"Impostazioni",
+  levelLabel:"Stato Upland (imposta il tetto)",
+  customCapLabel:"Tetto personalizzato (facoltativo, sostituisce lo stato)", phCustomCap:"lascia vuoto",
+  balanceLabel:"Saldo UPX", phBalance:"es. 1250,50",
+  lastAtLabel:"Ultima riscossione il",
+  settingsHint:"La riscossione aggiunge automaticamente l'importo accumulato (con tetto) al tuo saldo. Modifica il saldo a mano solo quando compri o vendi una proprietà.",
+  exportBtn:"⬇ Esporta backup (JSON)", importBtn:"⬆ Importa backup", exampleBtn:"Carica dati di esempio",
+  dataWarning:"⚠️ I tuoi dati vivono solo in questo browser. Cancellare i dati del browser li elimina: esporta un backup ogni tanto e conserva il file in un posto sicuro.",
+  howItWorks:"<strong>Come funziona:</strong> affitto giornaliero = affitto mensile × 12 ÷ 365. I guadagni accumulati crescono dall'ultima riscossione finché raggiungono il tetto del tuo stato; dopo, l'affitto si perde finché non riscuoti in Upland. Questa pagina fa solo i calcoli e ti ricorda; la riscossione è un clic nel gioco, fatto da te.",
+  unofficial:"Strumento fan non ufficiale. Non affiliato a Upland. Nessun login, nessun bot, nessuna automazione: i tuoi dati non lasciano mai questo browser (localStorage). Tetti secondo l'annuncio Upland del 2023; usa il campo del tetto personalizzato se un giorno cambiano.",
+  donate:"☕ Se questo ti ha risparmiato qualche UPX, considera una piccola donazione via {link}: grazie!",
+  alertCollectedNoBalance:"Timer riavviato. Consiglio: inserisci il tuo saldo UPX nelle Impostazioni e la riscossione aggiungerà l'affitto automaticamente.",
+  alertCollected:"Riscossi {amount} UPX. Nuovo saldo: {balance} UPX. Timer riavviato.",
+  alertImported:"Backup importato.",
+  alertImportFailed:"Impossibile importare quel file.",
+  confirmExample:"Sostituire i dati attuali con i dati di esempio?",
+  exampleCityA:"Città di esempio A", exampleCityB:"Città di esempio B"
+},
+zh: {
+  title:"Upland Rent Tracker — 不再因收益上限损失 UPX",
+  metaDesc:"免费、无需登录的 Upland 房产租金追踪工具：查看已累积收益、上限何时满，并及时领取。所有数据都保存在你的浏览器中。",
+  language:"语言",
+  sub:"未领取的收益会在上限处停止累积——这个工具会准确告诉你何时登录领取。无需账户、无需登录、无自动化：你手动输入数字，一切都保存在你的浏览器中。",
+  accruedAria:"已累积收益",
+  accruedLabel:"自上次领取以来已累积",
+  capSuffix:"UPX 上限",
+  statusAddProperties:"在下方添加你的房产以启动计时器。",
+  statusSetLast:"在设置中填写“上次领取时间”（或先领取一次）以启动计时器。",
+  statusCapReached:"⛔ <strong>已达到上限——租金正在流失。</strong>请登录 Upland 立即领取。",
+  statusCapFullIn:"上限将在 <strong>{d} 天 {h} 小时 {m} 分</strong>后满——请在 <strong>{when}</strong> 前领取。",
+  collectBtn:"✅ 我已领取（+{amount} UPX 到余额）",
+  lastCollected:"上次领取：{when}",
+  statMonthly:"每月租金（所有房产）",
+  statDaily:"每日租金（月租 × 12 ÷ 365）",
+  statBalance:"UPX 余额",
+  statNetWorth:"房产（购买价）+ 余额",
+  yourProperties:"你的房产",
+  thCity:"城市", thSize:"面积 (UP²)", thRent:"租金 / 月", thPrice:"购买价", thYield:"年收益率",
+  emptyHint:"还没有房产。在下方添加你的第一处房产——城市、月租和购买价就够了。",
+  addProperty:"添加房产", editProperty:"编辑房产",
+  phCity:"例如 Bronx",
+  fSize:"面积 (UP²，可选)", fRent:"租金 (UPX / 月)", fPrice:"购买价 (UPX，可选)",
+  add:"添加", save:"保存", cancel:"取消", edit:"编辑", del:"删除",
+  confirmDelete:"删除 {city}？",
+  settings:"设置",
+  levelLabel:"Upland 等级（决定上限）",
+  customCapLabel:"自定义上限（可选，覆盖等级）", phCustomCap:"留空",
+  balanceLabel:"UPX 余额", phBalance:"例如 1250.50",
+  lastAtLabel:"上次领取时间",
+  settingsHint:"领取时，累积金额（受上限限制）会自动加到你的余额。只有在购买或出售房产时才需要手动调整余额。",
+  exportBtn:"⬇ 导出备份 (JSON)", importBtn:"⬆ 导入备份", exampleBtn:"加载示例数据",
+  dataWarning:"⚠️ 你的数据仅保存在此浏览器中。清除浏览器数据会将其删除——请不时导出备份，并将文件保存在安全的地方。",
+  howItWorks:"<strong>工作原理：</strong>每日租金 = 月租 × 12 ÷ 365。累积收益从上次领取开始增长，直到达到你的等级上限——之后，在你在 Upland 领取之前，租金会流失。本页面只负责计算和提醒；领取本身是在游戏中点击一下，由你完成。",
+  unofficial:"非官方粉丝工具。与 Upland 无关联。无需登录、无机器人、无自动化——你的数据永远不会离开此浏览器 (localStorage)。上限依据 Upland 2023 年公告；如果将来变更，请使用自定义上限字段。",
+  donate:"☕ 如果这帮你省下了一些 UPX，欢迎通过 {link} 小额捐赠——谢谢！",
+  alertCollectedNoBalance:"计时器已重启。提示：在设置中输入你的 UPX 余额，领取时租金会自动加上。",
+  alertCollected:"已领取 {amount} UPX。新余额：{balance} UPX。计时器已重启。",
+  alertImported:"备份已导入。",
+  alertImportFailed:"无法导入该文件。",
+  confirmExample:"用示例数据替换当前数据？",
+  exampleCityA:"示例城市 A", exampleCityB:"示例城市 B"
+}
+};
+
+let lang = "en";
+try { const s = localStorage.getItem(LANG_KEY); if (s && I18N[s]) lang = s; } catch(e){}
+const t = (k, vars) => {
+  let s = (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
+  if (vars) for (const [name, val] of Object.entries(vars)) s = s.split("{"+name+"}").join(val);
+  return s;
+};
+const locale = () => LOCALES[lang] || "en-US";
+let nf = new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 });
+const fmt = n => nf.format(n);
+
 let state = load() || { properties: [], cap: 40, customCap: null, balance: null, lastCollectedAt: null };
 let editingId = null;
 const $ = id => document.getElementById(id);
-const nf = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
-const fmt = n => nf.format(n);
 
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
 function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
@@ -123,24 +423,43 @@ function fullAt(){
   return state.lastCollectedAt + (cap()/dailyTotal())*86400000;
 }
 
+function applyLang(){
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+  document.title = t("title");
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta) meta.setAttribute("content", t("metaDesc"));
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  $("accruedCard").setAttribute("aria-label", t("accruedAria"));
+  $("langSel").setAttribute("aria-label", t("language"));
+  $("langSel").value = lang;
+  $("howItWorks").innerHTML = t("howItWorks");
+  $("donate").innerHTML = t("donate", { link:'<a href="https://www.paypal.me/MLehnen611" target="_blank" rel="noopener">PayPal</a>' });
+  // status level options: names are Upland status names, numbers localized
+  const names = {12:"Visitor",40:"Uplander",500:"Pro",12000:"Director",280000:"Executive",8000000:"Chief Executive"};
+  [...$("level").options].forEach(o => { o.textContent = names[o.value] + " — " + fmt(+o.value) + " UPX"; });
+  $("formTitle").textContent = editingId ? t("editProperty") : t("addProperty");
+  $("saveBtn").textContent = editingId ? t("save") : t("add");
+}
+
 function render(){
   const now = Date.now(), acc = accrued(now), c = cap(), full = fullAt();
   $("accrued").textContent = fmt(acc);
   $("capLabel").textContent = fmt(c);
   $("barFill").style.width = (c>0 ? Math.min(100, acc/c*100) : 0) + "%";
   const st = $("status");
-  if(!state.properties.length){ st.textContent = "Add your properties below to start the timer."; st.className="muted"; }
-  else if(!state.lastCollectedAt){ st.textContent = "Set “Last collected at” in Settings (or collect once) to start the timer."; st.className="muted"; }
-  else if(acc >= c){ st.innerHTML = "⛔ <strong>Cap reached — rent is being lost.</strong> Log in to Upland and collect now."; st.className="bad"; }
+  if(!state.properties.length){ st.textContent = t("statusAddProperties"); st.className="muted"; }
+  else if(!state.lastCollectedAt){ st.textContent = t("statusSetLast"); st.className="muted"; }
+  else if(acc >= c){ st.innerHTML = t("statusCapReached"); st.className="bad"; }
   else {
     const ms = full - now, d = Math.floor(ms/86400000), h = Math.floor(ms%86400000/3600000), m = Math.floor(ms%3600000/60000);
-    const when = new Date(full).toLocaleString("en-US",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
-    st.innerHTML = `Cap full in <strong>${d}d ${h}h ${m}m</strong> — collect by <strong>${when}</strong>.`;
+    const when = new Date(full).toLocaleString(locale(),{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
+    st.innerHTML = t("statusCapFullIn", {d, h, m, when});
     st.className = ms < 86400000 ? "warn" : "ok";
   }
-  $("collectBtn").textContent = `✅ I collected (+${fmt(acc)} UPX to balance)`;
+  $("collectBtn").textContent = t("collectBtn", {amount: fmt(acc)});
   $("lastCollected").textContent = state.lastCollectedAt
-    ? "Last collected: " + new Date(state.lastCollectedAt).toLocaleString("en-US") : "";
+    ? t("lastCollected", {when: new Date(state.lastCollectedAt).toLocaleString(locale())}) : "";
   $("monthly").textContent = fmt(monthlyTotal()) + " UPX";
   $("daily").textContent = fmt(dailyTotal()) + " UPX";
   $("balanceView").textContent = state.balance==null ? "—" : fmt(state.balance) + " UPX";
@@ -151,13 +470,13 @@ function render(){
     const y = p.price>0 ? (p.rent*12*100/p.price) : null;
     return `<tr><td>${escapeHtml(p.city)}</td><td>${p.size?fmt(p.size):"—"}</td><td>${fmt(p.rent)} UPX</td>` +
       `<td>${p.price?fmt(p.price)+" UPX":"—"}</td><td>${y==null?"—":fmt(y)+" %"}</td>` +
-      `<td class="row"><button class="ghost small" data-edit="${p.id}">Edit</button>` +
-      `<button class="ghost small" data-del="${p.id}">Delete</button></td></tr>`;
+      `<td class="row"><button class="ghost small" data-edit="${p.id}">${t("edit")}</button>` +
+      `<button class="ghost small" data-del="${p.id}">${t("del")}</button></td></tr>`;
   }).join("");
   document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>startEdit(b.dataset.edit));
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
     const p = state.properties.find(x=>x.id===b.dataset.del);
-    if(p && confirm(`Delete ${p.city}?`)){ state.properties = state.properties.filter(x=>x.id!==p.id); save(); render(); }
+    if(p && confirm(t("confirmDelete", {city: p.city}))){ state.properties = state.properties.filter(x=>x.id!==p.id); save(); render(); }
   });
   // settings fields (only sync when not focused, to not fight typing)
   if(document.activeElement !== $("level")) $("level").value = String(state.cap);
@@ -170,13 +489,19 @@ function render(){
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
 
+$("langSel").onchange = e => {
+  lang = I18N[e.target.value] ? e.target.value : "en";
+  try { localStorage.setItem(LANG_KEY, lang); } catch(err){}
+  nf = new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 });
+  applyLang(); render();
+};
 $("collectBtn").onclick = () => {
   const acc = accrued(Date.now());
   if(state.balance != null) state.balance = Math.round((state.balance + acc)*100)/100;
   state.lastCollectedAt = Date.now(); save(); render();
   alert(state.balance==null
-    ? "Timer restarted. Tip: enter your UPX balance in Settings and collecting will add the rent automatically."
-    : `Collected ${fmt(acc)} UPX. New balance: ${fmt(state.balance)} UPX. Timer restarted.`);
+    ? t("alertCollectedNoBalance")
+    : t("alertCollected", {amount: fmt(acc), balance: fmt(state.balance)}));
 };
 $("propForm").onsubmit = e => {
   e.preventDefault();
@@ -186,22 +511,22 @@ $("propForm").onsubmit = e => {
   if(!p.city || p.rent < 0) return;
   if(editingId) state.properties = state.properties.map(x=>x.id===editingId?p:x);
   else state.properties.push(p);
-  editingId = null; e.target.reset(); $("formTitle").textContent="Add property";
-  $("saveBtn").textContent="Add"; $("cancelEdit").hidden=true; save(); render();
+  editingId = null; e.target.reset(); $("formTitle").textContent=t("addProperty");
+  $("saveBtn").textContent=t("add"); $("cancelEdit").hidden=true; save(); render();
 };
 function startEdit(id){
   const p = state.properties.find(x=>x.id===id); if(!p) return;
   editingId = id; $("fCity").value=p.city; $("fSize").value=p.size??"";
   $("fRent").value=p.rent; $("fPrice").value=p.price??"";
-  $("formTitle").textContent="Edit property"; $("saveBtn").textContent="Save";
+  $("formTitle").textContent=t("editProperty"); $("saveBtn").textContent=t("save");
   $("cancelEdit").hidden=false; $("fCity").focus();
 }
 $("cancelEdit").onclick = () => { editingId=null; $("propForm").reset();
-  $("formTitle").textContent="Add property"; $("saveBtn").textContent="Add"; $("cancelEdit").hidden=true; };
+  $("formTitle").textContent=t("addProperty"); $("saveBtn").textContent=t("add"); $("cancelEdit").hidden=true; };
 $("level").onchange = e => { state.cap = +e.target.value; save(); render(); };
 $("customCap").onchange = e => { state.customCap = parseFloat(e.target.value)||null; save(); render(); };
 $("balance").onchange = e => { const v = parseFloat(e.target.value); state.balance = isNaN(v)?null:v; save(); render(); };
-$("lastAt").onchange = e => { const t = Date.parse(e.target.value); if(!isNaN(t)){ state.lastCollectedAt=t; save(); render(); } };
+$("lastAt").onchange = e => { const ts = Date.parse(e.target.value); if(!isNaN(ts)){ state.lastCollectedAt=ts; save(); render(); } };
 $("exportBtn").onclick = () => {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
@@ -209,21 +534,21 @@ $("exportBtn").onclick = () => {
 };
 $("importFile").onchange = e => {
   const f = e.target.files[0]; if(!f) return;
-  f.text().then(t => { const s = JSON.parse(t);
+  f.text().then(txt => { const s = JSON.parse(txt);
     if(!Array.isArray(s.properties)) throw new Error("bad file");
     state = Object.assign({properties:[],cap:40,customCap:null,balance:null,lastCollectedAt:null}, s);
-    save(); render(); alert("Backup imported.");
-  }).catch(()=>alert("That file could not be imported."));
+    save(); render(); alert(t("alertImported"));
+  }).catch(()=>alert(t("alertImportFailed")));
 };
 $("exampleBtn").onclick = () => {
-  if(state.properties.length && !confirm("Replace current data with example data?")) return;
+  if(state.properties.length && !confirm(t("confirmExample"))) return;
   state = { properties:[
-      {id:"ex1",city:"Example City A",size:25,rent:20,price:10000},
-      {id:"ex2",city:"Example City B",size:15,rent:10,price:6000}],
+      {id:"ex1",city:t("exampleCityA"),size:25,rent:20,price:10000},
+      {id:"ex2",city:t("exampleCityB"),size:15,rent:10,price:6000}],
     cap:40, customCap:null, balance:1000, lastCollectedAt:Date.now()-3*86400000 };
   save(); render();
 };
-render(); setInterval(render, 60000);
+applyLang(); render(); setInterval(render, 60000);
 </script>
 </body>
 </html>
