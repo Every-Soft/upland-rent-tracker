@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upland Rent Tracker — never lose UPX to the earnings cap</title>
+<meta name="description" content="Free, no-login tracker for Upland property rent: see accrued earnings, when your cap is full, and collect in time. All data stays in your browser.">
+<style>
+  :root{--bg:#0f172a;--card:#1e293b;--line:#334155;--text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  main{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+  h1{font-size:1.6rem;margin:0 0 4px} .sub{color:var(--muted);margin:0 0 20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+  .big{font-size:2rem;font-weight:700} .muted{color:var(--muted)} .ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+  .bar{height:14px;background:#0b1220;border-radius:999px;overflow:hidden;margin:12px 0}
+  .bar>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .5s}
+  button{background:var(--accent);color:#082f49;border:0;border-radius:999px;padding:10px 18px;font-weight:600;cursor:pointer}
+  button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  button.small{padding:5px 12px;font-size:.85rem}
+  input,select{background:#0b1220;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px;width:100%}
+  label{font-size:.85rem;color:var(--muted);display:block;margin-bottom:4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  table{width:100%;border-collapse:collapse} th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-size:.95rem}
+  th{color:var(--muted);font-weight:600} .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .stat .v{font-size:1.35rem;font-weight:700} .stat .k{color:var(--muted);font-size:.85rem}
+  footer{color:var(--muted);font-size:.85rem;margin-top:24px;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+  <h1>🏠 Upland Rent Tracker</h1>
+  <p class="sub">Uncollected earnings stop at your cap — this tells you exactly when to log in and collect. No account, no login, no automation: you enter your numbers by hand and everything stays in your browser.</p>
+
+  <section class="card" aria-label="Accrued earnings">
+    <div class="muted">Accrued since last collection</div>
+    <div class="big"><span id="accrued">0</span> <span class="muted" style="font-size:1rem">/ <span id="capLabel">40</span> UPX cap</span></div>
+    <div class="bar"><div id="barFill" style="width:0%"></div></div>
+    <p id="status" class="muted">Add your properties below to start the timer.</p>
+    <div class="row">
+      <button id="collectBtn">✅ I collected — add to balance</button>
+      <span class="muted" id="lastCollected"></span>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><div class="v" id="monthly">0 UPX</div><div class="k">Rent per month (all properties)</div></div>
+    <div class="stat"><div class="v" id="daily">0 UPX</div><div class="k">Rent per day (monthly × 12 ÷ 365)</div></div>
+    <div class="stat"><div class="v" id="balanceView">—</div><div class="k">UPX balance</div></div>
+    <div class="stat"><div class="v" id="netWorth">—</div><div class="k">Properties (purchase price) + balance</div></div>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0">Your properties</h2>
+    <table><thead><tr><th>City</th><th>Size (UP²)</th><th>Rent / month</th><th>Purchase price</th><th>Yield p.a.</th><th></th></tr></thead>
+    <tbody id="propBody"></tbody></table>
+    <p class="muted" id="emptyHint">No properties yet. Add your first one below — city, monthly rent and purchase price are enough.</p>
+    <h3 id="formTitle">Add property</h3>
+    <form id="propForm" class="grid">
+      <div><label for="fCity">City</label><input id="fCity" required placeholder="e.g. Bronx"></div>
+      <div><label for="fSize">Size (UP², optional)</label><input id="fSize" type="number" min="0" step="any"></div>
+      <div><label for="fRent">Rent (UPX / month)</label><input id="fRent" type="number" min="0" step="any" required></div>
+      <div><label for="fPrice">Purchase price (UPX, optional)</label><input id="fPrice" type="number" min="0" step="any"></div>
+      <div style="align-self:end" class="row"><button type="submit" id="saveBtn">Add</button>
+      <button type="button" class="ghost" id="cancelEdit" hidden>Cancel</button></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0">Settings</h2>
+    <div class="grid">
+      <div><label for="level">Upland status (sets the cap)</label>
+        <select id="level">
+          <option value="12">Visitor — 12 UPX</option>
+          <option value="40" selected>Uplander — 40 UPX</option>
+          <option value="500">Pro — 500 UPX</option>
+          <option value="12000">Director — 12,000 UPX</option>
+          <option value="280000">Executive — 280,000 UPX</option>
+          <option value="8000000">Chief Executive — 8,000,000 UPX</option>
+        </select></div>
+      <div><label for="customCap">Custom cap (optional, overrides status)</label><input id="customCap" type="number" min="0" step="any" placeholder="leave empty"></div>
+      <div><label for="balance">UPX balance</label><input id="balance" type="number" step="any" placeholder="e.g. 1250.50"></div>
+      <div><label for="lastAt">Last collected at</label><input id="lastAt" type="datetime-local"></div>
+    </div>
+    <p class="muted">Collecting adds the accrued amount (capped) to your balance automatically. Only adjust the balance by hand when you buy or sell a property.</p>
+    <div class="row">
+      <button class="ghost small" id="exportBtn">⬇ Export backup (JSON)</button>
+      <label class="ghost small" style="border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--text)">⬆ Import backup
+        <input id="importFile" type="file" accept="application/json" hidden></label>
+      <button class="ghost small" id="exampleBtn">Load example data</button>
+    </div>
+    <p class="muted">⚠️ Your data lives only in this browser. Clearing browser data deletes it — export a backup now and then and keep the file somewhere safe.</p>
+  </section>
+
+  <footer>
+    <p><strong>How it works:</strong> daily rent = monthly rent × 12 ÷ 365. Accrued earnings grow from your last collection until they hit your status cap — after that, rent is lost until you collect in Upland. This page just does the maths and reminds you; collecting itself is one click in the game, done by you.</p>
+    <p>Unofficial fan tool. Not affiliated with Upland. No login, no bots, no automation — your data never leaves this browser (localStorage). Caps per Upland's 2023 announcement; use the custom cap field if they ever change.</p>
+    <p id="donate">☕ If this saved you some UPX, consider a small donation via <a href="https://www.paypal.me/MLehnen611" target="_blank" rel="noopener">PayPal</a> — thank you!</p>
+  </footer>
+</main>
+<script>
+"use strict";
+const KEY = "upland-rent-tracker-v1";
+let state = load() || { properties: [], cap: 40, customCap: null, balance: null, lastCollectedAt: null };
+let editingId = null;
+const $ = id => document.getElementById(id);
+const nf = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+const fmt = n => nf.format(n);
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function cap(){ return state.customCap > 0 ? state.customCap : state.cap; }
+function monthlyTotal(){ return state.properties.reduce((s,p)=>s+(+p.rent||0),0); }
+function dailyTotal(){ return monthlyTotal()*12/365; }
+function accrued(now){
+  if(!state.lastCollectedAt || dailyTotal()<=0) return 0;
+  const days = Math.max(0,(now - state.lastCollectedAt)/86400000);
+  return Math.min(cap(), dailyTotal()*days);
+}
+function fullAt(){
+  if(!state.lastCollectedAt || dailyTotal()<=0) return null;
+  return state.lastCollectedAt + (cap()/dailyTotal())*86400000;
+}
+
+function render(){
+  const now = Date.now(), acc = accrued(now), c = cap(), full = fullAt();
+  $("accrued").textContent = fmt(acc);
+  $("capLabel").textContent = fmt(c);
+  $("barFill").style.width = (c>0 ? Math.min(100, acc/c*100) : 0) + "%";
+  const st = $("status");
+  if(!state.properties.length){ st.textContent = "Add your properties below to start the timer."; st.className="muted"; }
+  else if(!state.lastCollectedAt){ st.textContent = "Set “Last collected at” in Settings (or collect once) to start the timer."; st.className="muted"; }
+  else if(acc >= c){ st.innerHTML = "⛔ <strong>Cap reached — rent is being lost.</strong> Log in to Upland and collect now."; st.className="bad"; }
+  else {
+    const ms = full - now, d = Math.floor(ms/86400000), h = Math.floor(ms%86400000/3600000), m = Math.floor(ms%3600000/60000);
+    const when = new Date(full).toLocaleString("en-US",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
+    st.innerHTML = `Cap full in <strong>${d}d ${h}h ${m}m</strong> — collect by <strong>${when}</strong>.`;
+    st.className = ms < 86400000 ? "warn" : "ok";
+  }
+  $("collectBtn").textContent = `✅ I collected (+${fmt(acc)} UPX to balance)`;
+  $("lastCollected").textContent = state.lastCollectedAt
+    ? "Last collected: " + new Date(state.lastCollectedAt).toLocaleString("en-US") : "";
+  $("monthly").textContent = fmt(monthlyTotal()) + " UPX";
+  $("daily").textContent = fmt(dailyTotal()) + " UPX";
+  $("balanceView").textContent = state.balance==null ? "—" : fmt(state.balance) + " UPX";
+  const purchase = state.properties.reduce((s,p)=>s+(+p.price||0),0);
+  $("netWorth").textContent = state.balance==null ? "—" : fmt(purchase + state.balance) + " UPX";
+  $("emptyHint").hidden = state.properties.length > 0;
+  $("propBody").innerHTML = state.properties.map(p => {
+    const y = p.price>0 ? (p.rent*12*100/p.price) : null;
+    return `<tr><td>${escapeHtml(p.city)}</td><td>${p.size?fmt(p.size):"—"}</td><td>${fmt(p.rent)} UPX</td>` +
+      `<td>${p.price?fmt(p.price)+" UPX":"—"}</td><td>${y==null?"—":fmt(y)+" %"}</td>` +
+      `<td class="row"><button class="ghost small" data-edit="${p.id}">Edit</button>` +
+      `<button class="ghost small" data-del="${p.id}">Delete</button></td></tr>`;
+  }).join("");
+  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>startEdit(b.dataset.edit));
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+    const p = state.properties.find(x=>x.id===b.dataset.del);
+    if(p && confirm(`Delete ${p.city}?`)){ state.properties = state.properties.filter(x=>x.id!==p.id); save(); render(); }
+  });
+  // settings fields (only sync when not focused, to not fight typing)
+  if(document.activeElement !== $("level")) $("level").value = String(state.cap);
+  if(document.activeElement !== $("customCap")) $("customCap").value = state.customCap ?? "";
+  if(document.activeElement !== $("balance")) $("balance").value = state.balance ?? "";
+  if(document.activeElement !== $("lastAt") && state.lastCollectedAt){
+    const d = new Date(state.lastCollectedAt); d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+    $("lastAt").value = d.toISOString().slice(0,16);
+  }
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
+
+$("collectBtn").onclick = () => {
+  const acc = accrued(Date.now());
+  if(state.balance != null) state.balance = Math.round((state.balance + acc)*100)/100;
+  state.lastCollectedAt = Date.now(); save(); render();
+  alert(state.balance==null
+    ? "Timer restarted. Tip: enter your UPX balance in Settings and collecting will add the rent automatically."
+    : `Collected ${fmt(acc)} UPX. New balance: ${fmt(state.balance)} UPX. Timer restarted.`);
+};
+$("propForm").onsubmit = e => {
+  e.preventDefault();
+  const p = { id: editingId || String(Date.now()), city: $("fCity").value.trim(),
+    size: parseFloat($("fSize").value)||null, rent: parseFloat($("fRent").value)||0,
+    price: parseFloat($("fPrice").value)||null };
+  if(!p.city || p.rent < 0) return;
+  if(editingId) state.properties = state.properties.map(x=>x.id===editingId?p:x);
+  else state.properties.push(p);
+  editingId = null; e.target.reset(); $("formTitle").textContent="Add property";
+  $("saveBtn").textContent="Add"; $("cancelEdit").hidden=true; save(); render();
+};
+function startEdit(id){
+  const p = state.properties.find(x=>x.id===id); if(!p) return;
+  editingId = id; $("fCity").value=p.city; $("fSize").value=p.size??"";
+  $("fRent").value=p.rent; $("fPrice").value=p.price??"";
+  $("formTitle").textContent="Edit property"; $("saveBtn").textContent="Save";
+  $("cancelEdit").hidden=false; $("fCity").focus();
+}
+$("cancelEdit").onclick = () => { editingId=null; $("propForm").reset();
+  $("formTitle").textContent="Add property"; $("saveBtn").textContent="Add"; $("cancelEdit").hidden=true; };
+$("level").onchange = e => { state.cap = +e.target.value; save(); render(); };
+$("customCap").onchange = e => { state.customCap = parseFloat(e.target.value)||null; save(); render(); };
+$("balance").onchange = e => { const v = parseFloat(e.target.value); state.balance = isNaN(v)?null:v; save(); render(); };
+$("lastAt").onchange = e => { const t = Date.parse(e.target.value); if(!isNaN(t)){ state.lastCollectedAt=t; save(); render(); } };
+$("exportBtn").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
+  a.download = "upland-rent-tracker-backup.json"; a.click(); URL.revokeObjectURL(a.href);
+};
+$("importFile").onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  f.text().then(t => { const s = JSON.parse(t);
+    if(!Array.isArray(s.properties)) throw new Error("bad file");
+    state = Object.assign({properties:[],cap:40,customCap:null,balance:null,lastCollectedAt:null}, s);
+    save(); render(); alert("Backup imported.");
+  }).catch(()=>alert("That file could not be imported."));
+};
+$("exampleBtn").onclick = () => {
+  if(state.properties.length && !confirm("Replace current data with example data?")) return;
+  state = { properties:[
+      {id:"ex1",city:"Example City A",size:25,rent:20,price:10000},
+      {id:"ex2",city:"Example City B",size:15,rent:10,price:6000}],
+    cap:40, customCap:null, balance:1000, lastCollectedAt:Date.now()-3*86400000 };
+  save(); render();
+};
+render(); setInterval(render, 60000);
+</script>
+</body>
+</html>
